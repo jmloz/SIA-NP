@@ -22,7 +22,22 @@ function capturar(script) {
   capturado = null;
   require(path.join(__dirname, script));
   if (!capturado) throw new Error("No se capturó el documento de " + script);
-  return capturado.sections; // [{ properties, children }]
+  return podar(capturado.sections); // [{ properties, children }]
+}
+// Quita de cada entregable sus apartados propios de Introducción, Conclusión y Referencias
+// (desde el título hasta el siguiente título): el trabajo final tiene una introducción por
+// capítulo y una sola lista de referencias. Las secciones que quedan vacías se descartan.
+const PODAR = new Set(["Introducción", "Conclusión", "Conclusiones", "Referencias"]);
+function podar(secciones) {
+  return secciones.map((s) => {
+    const hijos = [];
+    let saltando = false;
+    for (const h of s.children) {
+      if (h && h._siaTitulo) saltando = PODAR.has(h._siaTitulo.texto.trim());
+      if (!saltando) hijos.push(h);
+    }
+    return { ...s, children: hijos };
+  }).filter((s) => s.children.length > 0);
 }
 const ENT = {
   cu: capturar("01_casos_uso.js"),
@@ -69,9 +84,14 @@ const pagina = (horizontal = false, margen = 1440) => ({ page: {
 } });
 const sec = (children, horizontal = false, margen = 1440) => ({ properties: pagina(horizontal, margen), children });
 // Antepone hijos (p.ej. el título del apartado) a la primera sección capturada de un entregable.
+// Si el primer título del entregable traía salto de página (porque antes lo precedía su
+// introducción, ya podada), se rehace sin salto para que no quede el encabezado solo.
 function conEncabezado(encabezado, secciones) {
   const [primera, ...resto] = secciones;
-  return [{ ...primera, children: [...encabezado, ...primera.children] }, ...resto];
+  const hijos = [...primera.children];
+  const t = hijos[0] && hijos[0]._siaTitulo;
+  if (t && t.nuevaPagina) hijos[0] = titulo(t.texto, t.nivel);
+  return [{ ...primera, children: [...encabezado, ...hijos] }, ...resto];
 }
 
 // ---------------- Portada e índice ----------------
@@ -147,8 +167,18 @@ const sReq = sec([
 ]);
 
 // ---------------- 4. Análisis ----------------
+// Introducción única de cada capítulo (sustituye las introducciones propias de cada entregable).
+const INTRO_ANALISIS = [
+  "El análisis describe qué debe hacer el sistema, sin decidir todavía cómo se construye. Parte de la propuesta de solución y la detalla con las técnicas del análisis orientado a objetos de Kendall y Kendall (cap. 10).",
+  "Los casos de uso muestran qué hace cada usuario con el sistema; sus escenarios dan el flujo normal y los alternos. Los diagramas de actividad en carril muestran ese mismo flujo repartido entre el actor y el sistema. Los diagramas de secuencia, de los dos casos de uso críticos (CU1 y CU6), muestran los mensajes entre los objetos. Las tarjetas CRC reparten las responsabilidades entre las clases, y el modelo de datos (diccionario y diagrama entidad-relación) define la información que el sistema guarda.",
+];
+const INTRO_DISENO = [
+  "El diseño decide cómo se construye el sistema a partir del análisis. El diagrama de clases formaliza las tarjetas CRC con atributos, métodos y relaciones; el diagrama de transición de estados describe el ciclo de vida de la orden de compra; y el diseño de la base de datos convierte el modelo entidad-relación en tablas normalizadas de SQL Server.",
+  "Después se presentan las entradas (las pantallas de captura, con un diseño estándar), las salidas (consultas y reportes, siguiendo el cap. 11 del libro), la estructura modular del sistema y el diagrama de componentes, que muestra la arquitectura de tres capas con la que se construyó el prototipo.",
+];
 const sPropuesta = sec([
   titulo("4. Análisis", 1),
+  ...parrafos(INTRO_ANALISIS),
   titulo("4.1 Propuesta de solución", 2),
   ...parrafos(T.propuesta.parrafos),
   etiqueta("Módulos del sistema"),
@@ -164,9 +194,9 @@ const sPropuesta = sec([
 const sDiagCU = sec([
   titulo("4.2 Diagrama de casos de uso y escenarios", 2),
   ...parrafos(T.introCasosUso),
-  imagen(path.join(FIG, "casos_uso.png"), { altoMaxPx: 590, conSiguiente: true }),
+  p("En las páginas siguientes al diagrama se presenta la tabla descriptiva del escenario de cada caso de uso.", J),
+  imagen(path.join(FIG, "casos_uso.png"), { altoMaxPx: 560, conSiguiente: true }),
   pieFigura("Figura 4.1. Diagrama de casos de uso del SIA-NP."),
-  p("En las páginas siguientes se presenta la tabla descriptiva del escenario de cada caso de uso.", J),
 ]);
 const sCU = ENT.cu;
 
@@ -194,7 +224,7 @@ const sModelo = [
 sModelo.splice(0, 2, { ...sModelo[1], children: [...sModelo[0].children, ...sModelo[1].children] });
 
 // ---------------- 5. Diseño ----------------
-const sCla = conEncabezado([titulo("5. Diseño", 1), titulo("5.1 Diagrama de clases", 2)], ENT.cla);
+const sCla = conEncabezado([titulo("5. Diseño", 1), ...parrafos(INTRO_DISENO), titulo("5.1 Diagrama de clases", 2)], ENT.cla);
 const sEst = conEncabezado([titulo("5.2 Diagrama de transición de estados", 2)], ENT.est);
 const sBD = [
   sec([
@@ -251,6 +281,13 @@ const EXCEL = [
 const sFin = sec([
   titulo("6. Conclusión", 1),
   ...parrafos(T.conclusion),
+  titulo("Referencias", 2),
+  ...[
+    "Kendall, K. E. y Kendall, J. E. (2011). Análisis y diseño de sistemas (8a ed.). México: Pearson Educación. Cap. 10 “Análisis y diseño de sistemas orientados a objetos mediante el uso de UML”, cap. 11 “Diseño de una salida eficaz” y cap. 12 “Diseño de una entrada eficaz”.",
+    "Equipo Grupo S5A (2026). Especificación de requerimientos de software SIA-NP (IEEE 830), con los apéndices A (entrevistas), B (Excel actual) y C (requerimientos).",
+    "Equipo Grupo S5A (2026). Proyecto de Taller de Base de Datos, Parte I: diseño y creación de la base de datos SIA-NP.",
+    "IEEE (1998). IEEE Std 830-1998, Recommended Practice for Software Requirements Specifications.",
+  ].map((t) => p(t, { ...J, sangria: 0 })),
   titulo("7. Anexos", 1, { nuevaPagina: true }),
   titulo("7.1 Documentos fuente", 2),
   p("Documentos que hoy usa Neumática del Pacífico y de los que salen los datos del sistema:", J),

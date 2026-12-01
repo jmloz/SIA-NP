@@ -5,6 +5,7 @@ const path = require("path");
 const {
   RAIZ, p, titulo, vineta, tabla, celda, pieFigura, portada, documento, guardar, saltoPagina,
 } = require("./comun");
+const CAPTURA = require("./comun").CAPTURA; // true cuando lo carga 11_final.js
 
 const DIR = path.join(RAIZ, "entregables", "08-salidas");
 const DOCX = path.join(DIR, "Diseno_de_Salidas_SIA-NP.docx");
@@ -49,6 +50,17 @@ function ficha(datos) {
   return tabla([2600, 6760], datos.map(([k, v]) => [celda(k, { negrita: true, tam: 10 }), celda(v, { tam: 10 })]), { encabezado: false, noPartirFilas: true });
 }
 
+// Tabla resumen (solo modo captura): una fila por salida; las 10 preguntas agrupadas de dos en dos.
+const RESPUESTAS = [];
+const GRUPOS = [["Quién y cuántos (1–2)", 0, 1], ["Dónde y para qué (3–4)", 2, 3], ["Velocidad y frecuencia (5–6)", 4, 5],
+  ["Almacenamiento y regulaciones (7–8)", 6, 7], ["Costos y ambiente (9–10)", 8, 9]];
+function tablaResumenPreguntas() {
+  const filas = [["Salida", ...GRUPOS.map((g) => g[0])]];
+  RESPUESTAS.forEach(([nom, r]) => filas.push([nom, ...GRUPOS.map(([, a, b]) => [`(${a + 1}) ${r[a]}`, `(${b + 1}) ${r[b]}`])]));
+  // Carta horizontal con márgenes de 0.5 in: ancho útil 10 in = 14400 twips
+  return tabla([1800, 2520, 2520, 2520, 2520, 2520], filas, { noPartirFilas: true, tam: 8 });
+}
+
 // Bloque completo de una salida.
 function salida(num, nombre, op) {
   const bloque = [
@@ -61,10 +73,15 @@ function salida(num, nombre, op) {
     p("Diseño de la salida (maqueta)", { negrita: true, antes: 120, conSiguiente: true }),
     ...op.maqueta,
     pieFigura(op.pieMaqueta),
+  ];
+  // En el trabajo final (modo captura) las respuestas van juntas en una tabla resumen.
+  RESPUESTAS.push([`${num} ${nombre}`, op.respuestas]);
+  if (CAPTURA) return bloque;
+  bloque.push(
     p("Preguntas para elegir la tecnología de salida", { negrita: true, antes: 60 }),
     tablaPreguntas(op.respuestas),
     pieFigura(`Tabla. Elección de la tecnología de salida para ${nombre}.`),
-  ];
+  );
   return bloque;
 }
 
@@ -533,7 +550,7 @@ const hijos = [
   p("El SIA-NP usa cuatro tecnologías: documentos impresos (notas, órdenes, hojas de conteo), pantallas interactivas (consultas, kardex, tablero) en PC y dispositivos móviles, salida electrónica en PDF (orden de compra por correo) y archivos de datos (exportación a Excel/CSV). No se emplea salida de audio ni microformas por no corresponder a las necesidades del almacén.", J),
 
   titulo("4. Preguntas para elegir la tecnología de salida"),
-  p("Aunque la tecnología cambia con rapidez, Kendall y Kendall (pp. 336–339) señalan que al elegir la tecnología de salida conviene responder diez preguntas que se mantienen constantes. Son las que se aplican a cada salida en la sección 6:", J),
+  p("Aunque la tecnología cambia con rapidez, Kendall y Kendall (pp. 336–339) señalan que al elegir la tecnología de salida conviene responder diez preguntas que se mantienen constantes. Son las que se aplican a cada salida " + (CAPTURA ? "en la tabla resumen que sigue al inventario de salidas:" : "en la sección 6:"), J),
   ...PREGUNTAS.map((q) => vineta(q)),
 
   titulo("5. Inventario de salidas del SIA-NP"),
@@ -541,8 +558,11 @@ const hijos = [
   tabla([2500, 1200, 2360, 2000, 1300], inventario, { noPartirFilas: true, tam: 10 }),
   pieFigura("Tabla 2. Inventario de salidas del sistema."),
 
+  "@@RESUMEN@@",
   titulo("6. Diseño de cada salida", 1, { nuevaPagina: true }),
-  p("Para cada salida se presenta su resumen, su clasificación, los documentos fuente, la maqueta del diseño y la tabla con las diez preguntas respondidas.", J),
+  p(CAPTURA
+    ? "Para cada salida se presenta su resumen, su clasificación, los documentos fuente y la maqueta del diseño. Las respuestas a las diez preguntas están en la tabla resumen anterior."
+    : "Para cada salida se presenta su resumen, su clasificación, los documentos fuente, la maqueta del diseño y la tabla con las diez preguntas respondidas.", J),
   ...SALIDAS.flat(),
 
   titulo("7. Conclusión", 1, { nuevaPagina: true }),
@@ -553,4 +573,20 @@ const hijos = [
   p("Equipo Grupo S5A (2026). Especificación de requerimientos de software SIA-NP (IEEE 830), Apéndice C, y Escenarios de los casos de uso CU1–CU8.", J),
 ];
 
-guardar(documento(hijos, { titulo: "Diseño de salidas SIA-NP" }), DOCX);
+const iRes = hijos.indexOf("@@RESUMEN@@");
+if (CAPTURA) {
+  // Trabajo final: las respuestas de las 10 salidas en una sola tabla, en página horizontal.
+  const resumen = [
+    titulo("Respuestas a las preguntas por salida"),
+    p("La tabla resume, para cada salida, las respuestas a las diez preguntas del libro (el número entre paréntesis es el de la pregunta de la sección anterior).", J),
+    tablaResumenPreguntas(),
+  ];
+  documento(null, { titulo: "Diseño de salidas SIA-NP", secciones: [
+    hijos.slice(0, iRes),
+    { hijos: resumen, horizontal: true, margen: 720 },
+    hijos.slice(iRes + 1),
+  ] });
+} else {
+  hijos.splice(iRes, 1);
+  guardar(documento(hijos, { titulo: "Diseño de salidas SIA-NP" }), DOCX);
+}

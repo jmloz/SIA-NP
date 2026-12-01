@@ -53,13 +53,16 @@ function titulo(texto, nivel = 1, op = {}) {
     texto = texto.replace(/^\d+(\.\d+)*\.?\s+/, "");
   }
   const tam = nivel === 1 ? 14 : nivel === 2 ? 12 : 11;
-  return new Paragraph({
+  const par = new Paragraph({
     children: [run(texto, { tam, negrita: true })],
     heading: [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][nivel - 1],
     spacing: { before: nivel === 1 ? 240 : 180, after: 120 },
     keepNext: true,
     pageBreakBefore: !!op.nuevaPagina,
   });
+  // En modo captura, 11_final.js usa esta marca para quitar apartados (Introducción, Conclusión...).
+  if (captura()) par._siaTitulo = { texto, nivel, nuevaPagina: !!op.nuevaPagina };
+  return par;
 }
 
 function vineta(contenido, op = {}) {
