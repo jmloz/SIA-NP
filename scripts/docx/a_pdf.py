@@ -1,6 +1,6 @@
 """Convierte .docx a .pdf.
 
-Uso: python a_pdf.py archivo.docx [salida.pdf] [--indice]
+Uso: python a_pdf.py archivo.docx [salida.pdf] [--indice] [--compacto]
 
 En Windows usa Microsoft Word (COM, vía docx2pdf). En Ubuntu usa
 `soffice --headless --convert-to pdf`.
@@ -8,6 +8,8 @@ En Windows usa Microsoft Word (COM, vía docx2pdf). En Ubuntu usa
 --indice: actualiza la tabla de contenido (y demás índices) antes de exportar.
 En Ubuntu abre el documento con LibreOffice por UNO (python3 con el módulo uno);
 en Windows abre Word por COM (pywin32) y actualiza los campos.
+--compacto: al final reduce las imágenes a 150 dpi con Ghostscript (gs o gswin64c) para
+que el PDF pese poco (p.ej. el trabajo final pasa de ~13 MB a ~4 MB para subirlo al portal).
 """
 import os
 import shutil
@@ -74,7 +76,31 @@ def _pdf_con_indice_word(docx, pdf):
         word.Quit()
 
 
-def convertir(docx, pdf=None, indice=False):
+def compactar(pdf, dpi=150):
+    gs = shutil.which("gs") or shutil.which("gswin64c") or shutil.which("gswin32c")
+    if not gs:
+        print("Aviso: no se encontró Ghostscript; el PDF queda sin compactar")
+        return pdf
+    tmp = pdf + ".tmp.pdf"
+    subprocess.run([gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite",
+                    "-dCompatibilityLevel=1.6", "-dDetectDuplicateImages=true",
+                    "-dDownsampleColorImages=true", "-dDownsampleGrayImages=true", "-dDownsampleMonoImages=true",
+                    "-dColorImageResolution=%d" % dpi, "-dGrayImageResolution=%d" % dpi,
+                    "-dMonoImageResolution=%d" % (dpi * 2),
+                    "-dColorImageDownsampleThreshold=1.1", "-dGrayImageDownsampleThreshold=1.1",
+                    "-dJPEGQ=85", "-sOutputFile=" + tmp, pdf], check=True)
+    antes, despues = os.path.getsize(pdf), os.path.getsize(tmp)
+    os.replace(tmp, pdf)
+    print("Compactado: %.1f MB -> %.1f MB" % (antes / 1e6, despues / 1e6))
+    return pdf
+
+
+def convertir(docx, pdf=None, indice=False, compacto=False):
+    pdf = _convertir(docx, pdf, indice)
+    return compactar(pdf) if compacto else pdf
+
+
+def _convertir(docx, pdf=None, indice=False):
     docx = os.path.abspath(docx)
     pdf = os.path.abspath(pdf or os.path.splitext(docx)[0] + ".pdf")
     if sys.platform == "win32":
@@ -120,5 +146,6 @@ def convertir(docx, pdf=None, indice=False):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--indice"]
-    convertir(*args[:2], indice="--indice" in sys.argv[1:])
+    banderas = {"--indice", "--compacto"}
+    args = [a for a in sys.argv[1:] if a not in banderas]
+    convertir(*args[:2], indice="--indice" in sys.argv[1:], compacto="--compacto" in sys.argv[1:])
