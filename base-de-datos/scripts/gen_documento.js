@@ -52,17 +52,21 @@ function bullet(text, o = {}) {
     spacing: { after: 60, line: 264 },
   });
 }
+// Modo captura (SIA_CAPTURA=1): scripts/docx/11_final.js toma secciones de este documento
+// para el trabajo final de Fundamentos de IS; ahí los títulos bajan dos niveles y sin número.
+const CAPTURA = process.env.SIA_CAPTURA === '1';
+const sinNum = (t) => (CAPTURA ? t.replace(/^\d+(\.\d+)*\.?\s+/, '') : t);
 const h1 = (t, brk = true) => new Paragraph({
-  heading: HeadingLevel.HEADING_1, pageBreakBefore: brk, keepNext: true,
-  children: [run(t, { bold: true, size: 28 })], spacing: { before: 0, after: 200 },
+  heading: CAPTURA ? HeadingLevel.HEADING_3 : HeadingLevel.HEADING_1, pageBreakBefore: brk && !CAPTURA, keepNext: true,
+  children: [run(sinNum(t), { bold: true, size: CAPTURA ? 22 : 28 })], spacing: { before: CAPTURA ? 200 : 0, after: CAPTURA ? 120 : 200 },
 });
 const h2 = (t) => new Paragraph({
-  heading: HeadingLevel.HEADING_2, keepNext: true,
-  children: [run(t, { bold: true, size: 24 })], spacing: { before: 240, after: 120 },
+  heading: CAPTURA ? HeadingLevel.HEADING_4 : HeadingLevel.HEADING_2, keepNext: true,
+  children: [run(sinNum(t), { bold: true, size: CAPTURA ? 22 : 24 })], spacing: { before: 240, after: 120 },
 });
 const h3 = (t) => new Paragraph({
-  heading: HeadingLevel.HEADING_3, keepNext: true,
-  children: [run(t, { bold: true, size: 22 })], spacing: { before: 200, after: 80 },
+  heading: CAPTURA ? HeadingLevel.HEADING_4 : HeadingLevel.HEADING_3, keepNext: true,
+  children: [run(sinNum(t), { bold: true, size: 22 })], spacing: { before: 200, after: 80 },
 });
 const borde = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
 const bordes = { top: borde, bottom: borde, left: borde, right: borde };
@@ -447,6 +451,9 @@ const horizontal = { page: { size: { width: 12240, height: 15840, orientation: P
 
 // numeración de tablas/figuras en orden de aparición
 const secPortada = portada();
+module.exports = { documentosFuente, salidas, diccionario, mer, uml, logico, creacion, normalizacion, bdCreada, figuraHorizontal };
+if (require.main !== module) return;
+
 const secIntro = [...contenido(), ...introduccion(), ...documentosFuente(), ...salidas(), ...diccionario(), ...mer()];
 const figMER = figuraHorizontal('01_modelo_entidad_relacion', 'Modelo entidad-relación del SIA-NP (notación de Chen extendida)');
 const secUML = uml();

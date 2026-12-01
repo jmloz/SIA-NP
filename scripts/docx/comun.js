@@ -18,6 +18,10 @@ const INTEGRANTES = [
   "Rivera Torres Edgardo",
 ];
 const NEGRO = "000000";
+// Modo captura (SIA_CAPTURA=1): lo usa 11_final.js para juntar los entregables en el
+// documento final. Sin portada, sin escribir archivos, y los títulos bajan dos niveles
+// (nivel 1 -> 3) y pierden su número propio ("2. Objetivos" -> "Objetivos").
+const captura = () => process.env.SIA_CAPTURA === "1";
 const GRIS = "E6E6E6";
 // Carta: 8.5 x 11 in; márgenes de 1 in -> ancho útil 6.5 in = 9360 twips = 468 pt
 const ANCHO_UTIL_TWIPS = 9360;
@@ -44,10 +48,14 @@ function p(contenido, op = {}) {
 }
 
 function titulo(texto, nivel = 1, op = {}) {
+  if (captura()) {
+    nivel = Math.min(nivel + 2, 4);
+    texto = texto.replace(/^\d+(\.\d+)*\.?\s+/, "");
+  }
   const tam = nivel === 1 ? 14 : nivel === 2 ? 12 : 11;
   return new Paragraph({
     children: [run(texto, { tam, negrita: true })],
-    heading: nivel === 1 ? HeadingLevel.HEADING_1 : nivel === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3,
+    heading: [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][nivel - 1],
     spacing: { before: nivel === 1 ? 240 : 180, after: 120 },
     keepNext: true,
     pageBreakBefore: !!op.nuevaPagina,
@@ -119,6 +127,7 @@ function pieFigura(texto) {
 // Portada unificada (todos los entregables salvo CRC).
 // trabajo: p.ej. "Diagrama de estados"; fecha opcional (por defecto FECHA)
 function portada(trabajo, fecha = FECHA) {
+  if (captura()) return [];
   const logo = (archivo, ancho) => {
     const buf = fs.readFileSync(path.join(ASSETS, archivo));
     const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
@@ -171,6 +180,7 @@ function documento(hijos, op = {}) {
         { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", run: { font: "Arial", size: 28, bold: true, color: NEGRO } },
         { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", run: { font: "Arial", size: 24, bold: true, color: NEGRO } },
         { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", run: { font: "Arial", size: 22, bold: true, color: NEGRO } },
+        { id: "Heading4", name: "Heading 4", basedOn: "Normal", next: "Normal", run: { font: "Arial", size: 22, bold: true, color: NEGRO } },
       ],
     },
     // Cada sección es un arreglo de hijos o { hijos, horizontal: true, margen: twips } para una sección
@@ -186,12 +196,13 @@ function documento(hijos, op = {}) {
 }
 
 async function guardar(doc, rutaDocx) {
+  if (captura()) return;
   fs.writeFileSync(rutaDocx, await Packer.toBuffer(doc));
   console.log("Escrito", rutaDocx);
 }
 
 module.exports = {
-  RAIZ, ASSETS, FECHA, INTEGRANTES, GRIS, ANCHO_UTIL_TWIPS, ANCHO_UTIL_PX,
+  get CAPTURA() { return captura(); }, RAIZ, ASSETS, FECHA, INTEGRANTES, GRIS, ANCHO_UTIL_TWIPS, ANCHO_UTIL_PX,
   run, p, titulo, vineta, saltoPagina, celda, tabla, imagen, pieFigura, portada, documento, guardar,
   docx: require("docx"),
 };

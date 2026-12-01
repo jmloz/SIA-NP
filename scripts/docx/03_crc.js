@@ -163,8 +163,8 @@ const T = [
 ];
 
 const sep = () => par([], { despues: 0, linea: 520 });
-const hijos = [...portada()];
-hijos.push(par([tr("Tarjetas CRC del sistema SIA-NP", { negrita: true, tam: 13 })], { nuevaPagina: true, despues: 200 }));
+const hijos = C.CAPTURA ? [] : [...portada()]; // en modo captura (11_final.js) sin portada
+hijos.push(par([tr("Tarjetas CRC del sistema SIA-NP", { negrita: true, tam: 13 })], { nuevaPagina: !C.CAPTURA, despues: 200 }));
 // Distribución del PDF: 1 tarjeta, luego pares, y la última sola
 const paginas = [[0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13]];
 paginas.forEach((pg, k) => {
