@@ -34,7 +34,7 @@ module.exports = {
     ["Trabajo en equipo", "Almacén, compras y dirección trabajan con la misma información."],
     ["Mejora continua", "Reducir errores y pérdidas revisando de forma periódica los procesos y el inventario."],
   ],
-  notaMisionVision: "La misión, la visión y los valores son una propuesta del equipo, elaborada a partir de las entrevistas con el personal de Neumática del Pacífico, porque las fuentes del proyecto no incluyen un planteamiento oficial de la empresa. Están pendientes de validación por la Dirección General.",
+  notaMisionVision: "La misión y la visión son una propuesta del equipo, elaborada a partir de las entrevistas con el personal de Neumática del Pacífico, porque las fuentes del proyecto no incluyen un planteamiento oficial de la empresa. Están pendientes de validación por la Dirección General.",
 
   entrevistas: {
     intro: [
@@ -187,7 +187,7 @@ module.exports = {
 
   rf: {
     intro: [
-      "Se presentan los 20 requerimientos funcionales con la numeración del Apéndice C de la ERS (RF1 a RF20), que es la que usan todos los entregables del equipo. La descripción, la prioridad y el usuario que lo solicita se tomaron de la ficha equivalente de la sección 3.2 de la ERS, que usa otra numeración; la tabla de equivalencias se incluye al final.",
+      "Se presentan los 20 requerimientos funcionales con la numeración del Apéndice C de la ERS (RF1 a RF20), que es la que usan todos los entregables del equipo. La descripción, la prioridad y el usuario que lo solicita se tomaron de la ficha equivalente de la sección 3.2 de la ERS, que usa otra numeración.",
       "Prioridad: Alta/Esencial es necesaria para que otros requisitos funcionen; Media/Deseado es importante pero puede esperar.",
     ],
     filas: [
@@ -287,8 +287,16 @@ module.exports = {
   introModeloDatos: [
     "El modelo de datos del SIA-NP se compone del diccionario de datos, que describe los 114 campos de las 14 tablas de la base de datos con su tipo, tamaño y entidad, y del diagrama entidad-relación, que muestra cómo se relacionan esas tablas entre sí.",
   ],
+  introClases: [
+    "El diagrama de clases del SIA-NP tiene 22 clases: de interfaz (Interfaz, InterfazRegistroMovimientos e InterfazRecepcion), de control (ControladorMovimientos para CU1 y ControladorRecepcion para CU6) y de entidad (Usuario, Producto, Ubicacion, Movimiento y sus subclases Entrada, Salida, Ajuste y Devolucion, Kardex, InventarioFisico, Proveedor, OrdenDeCompra, DetalleOrden, Recepcion, Reporte, DashboardEjecutivo y BitacoraDeAuditoria). La interfaz solo se comunica con su controlador y el controlador con las entidades.",
+    "Primero se muestra el diagrama completo y después cuatro vistas para leerlo con más detalle: interfaz y control, inventario, compras, y reportes y auditoría. Al final se describen las relaciones entre las clases.",
+  ],
+  introSecuencia: [
+    "Se elaboraron los diagramas de secuencia de los dos casos de uso críticos, porque son los que modifican la existencia del inventario: SD1 corresponde a CU6 Recibir mercancía contra orden de compra (RF13) y SD2 a CU1 Registrar movimientos (RF3, RF8, RF9). Cada diagrama se acompaña de quién inicia la secuencia, su objetivo y la descripción del flujo de mensajes.",
+  ],
+  textoMer: "El modelo entidad-relación representa los datos que guarda el SIA-NP. Se obtuvo de las clases de entidad del diagrama de clases y se dibujó en notación de Chen extendida. Por su tamaño se presenta en hojas horizontales: primero una vista general con todas las entidades y relaciones, y después un diagrama por catálogo con los atributos de sus entidades.",
   introBD: [
-    "El diseño de la base de datos parte del análisis orientado a objetos y se implementó en Microsoft SQL Server: el esquema lógico tiene 14 tablas organizadas en cuatro catálogos (productos y ubicaciones, proveedores y compras, usuarios y seguridad, y movimientos de almacén). Las tablas se llevaron a tercera forma normal: en 1FN todos los campos son atómicos, en 2FN ningún atributo depende de una parte de la llave y en 3FN no hay dependencias entre atributos que no son llave, de modo que cada dato se guarda una sola vez y los demás lo referencian por su llave.",
+    "El diseño de la base de datos parte del análisis orientado a objetos y se implementó en Microsoft SQL Server: el esquema lógico tiene 14 tablas organizadas en cuatro catálogos (productos y ubicaciones, proveedores y compras, usuarios y seguridad, y movimientos de almacén). Las tablas están en tercera forma normal.",
   ],
 
   // Tabla 2 del Proyecto de BD, Parte I: [documento, descripción, dato que aporta]

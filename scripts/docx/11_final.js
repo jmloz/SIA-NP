@@ -18,22 +18,24 @@ let capturado = null;
 docx.Document = class { constructor(op) { capturado = op; } };
 
 process.env.SIA_CAPTURA = "1";
-function capturar(script) {
+function capturar(script, quitar = []) {
   capturado = null;
   require(path.join(__dirname, script));
   if (!capturado) throw new Error("No se capturó el documento de " + script);
-  return podar(capturado.sections); // [{ properties, children }]
+  return podar(capturado.sections, new Set(quitar)); // [{ properties, children }]
 }
 // Quita de cada entregable sus apartados propios de Introducción, Conclusión y Referencias
 // (desde el título hasta el siguiente título): el trabajo final tiene una introducción por
 // capítulo y una sola lista de referencias. Las secciones que quedan vacías se descartan.
 const PODAR = new Set(["Introducción", "Conclusión", "Conclusiones", "Referencias"]);
-function podar(secciones) {
+// Además, cada entregable puede indicar otros apartados que la rúbrica no pide (teoría, notación,
+// tablas de detalle, código SQL...): la v2 deja solo lo que pide la rúbrica.
+function podar(secciones, quitar) {
   return secciones.map((s) => {
     const hijos = [];
     let saltando = false;
     for (const h of s.children) {
-      if (h && h._siaTitulo) saltando = PODAR.has(h._siaTitulo.texto.trim());
+      if (h && h._siaTitulo) saltando = PODAR.has(h._siaTitulo.texto.trim()) || quitar.has(h._siaTitulo.texto.trim());
       if (!saltando) hijos.push(h);
     }
     return { ...s, children: hijos };
@@ -41,24 +43,25 @@ function podar(secciones) {
 }
 const ENT = {
   cu: capturar("01_casos_uso.js"),
-  act: capturar("02_actividades.js"),
+  act: capturar("02_actividades.js", ["Diagramas de actividad en carril de los casos de uso", "Notación utilizada"]),
   crc: capturar("03_crc.js"),
-  sec: capturar("04_secuencia.js"),
-  cla: capturar("05_clases.js"),
-  est: capturar("06_estados.js"),
-  dic: capturar("07_diccionario.js"),
-  sal: capturar("08_salidas.js"),
-  int: capturar("09_interfaces.js"),
-  com: capturar("10_componentes.js"),
+  sec: capturar("04_secuencia.js", ["Selección de las secuencias", "Notación utilizada", "Participantes en orden", "Métodos y parámetros"]),
+  cla: capturar("05_clases.js", ["Tipos de clases", "Notación utilizada", "Correspondencia con las tarjetas CRC", "Decisiones de modelado"]),
+  est: capturar("06_estados.js", ["¿Qué es un diagrama de estados?", "Notas sobre el diagrama"]),
+  dic: capturar("07_diccionario.js", ["Cómo leer la tabla", "Consultas y reportes que cubre", "Observaciones"]),
+  sal: capturar("08_salidas.js", ["Objetivos del diseño de la salida", "Tipos y tecnologías de salida",
+    "Preguntas para elegir la tecnología de salida", "Respuestas a las preguntas por salida", "Diseño de cada salida"]),
+  int: capturar("09_interfaces.js", ["Objetivos del diseño de la entrada", "Lineamientos de captura aplicados", "Relación de interfaces de entrada"]),
+  com: capturar("10_componentes.js", ["Arquitectura del Sistema", "Capas de software", "Componentes de hardware", "Comunicación",
+    "Componentes de Software", "Capa de Presentación", "Capa de Lógica de Negocio", "Capa de Datos",
+    "Interfaces del Sistema", "Endpoints de la API REST"]),
 };
 const BD = require(path.join(__dirname, "..", "..", "base-de-datos", "scripts", "gen_documento.js"));
-const bdMer = BD.mer();
+const bdMer = BD.mer().slice(0, 1); // solo el título; la explicación corta va en T.textoMer
 const bdFigMer = BD.figuraHorizontal("01_modelo_entidad_relacion", "Modelo entidad-relación del SIA-NP (notación de Chen extendida)");
-const bdLogico = BD.logico();
+const bdLogico = BD.logico().slice(0, 2); // título y explicación, sin las reglas de transformación
 const bdFigLog = BD.figuraHorizontal("03_diagrama_logico", "Diagrama de la base de datos lógica del SIA-NP (notación pata de gallo; en negritas los campos NOT NULL)");
-const bdCreacion = BD.creacion();
 const bdNormal = BD.normalizacion();
-const bdCreada = BD.bdCreada();
 const bdFuente = BD.documentosFuente();
 
 // A partir de aquí, contenido propio con títulos normales.
@@ -70,7 +73,8 @@ const T = require("./final_textos");
 const { Paragraph, TableOfContents, PageBreak, HeadingLevel } = docx;
 
 const FECHA = "30 de noviembre de 2026";
-const SALIDA = path.join(RAIZ, "entregables", "11-trabajo-final", "Trabajo_Final_SIA-NP.docx");
+// v2: recortada a solo lo que pide la rúbrica (la v1, con todo, queda en git y en la carpeta).
+const SALIDA = path.join(RAIZ, "entregables", "11-trabajo-final", "Trabajo_Final_SIA-NP_v2.docx");
 const FIG = path.join(RAIZ, "scripts", "final", "figuras");
 const J = { justificado: true };
 const parrafos = (arr) => arr.map((t) => p(t, J));
@@ -112,8 +116,6 @@ const sIntro = sec([
   p(T.mision, J),
   titulo("2.2 Visión", 2),
   p(T.vision, J),
-  titulo("2.3 Valores", 2),
-  tabla([2200, 7160], [["Valor", "Descripción"], ...T.valores]),
   p(T.notaMisionVision, { ...J, cursiva: true, tam: 10, antes: 160 }),
 ]);
 
@@ -126,19 +128,11 @@ const entrevista = (e, i) => [
   etiqueta("Lo que solicita al sistema"),
   ...vinetas(e.solicitudes),
 ];
-const equivalencia = () => {
-  const filas = [["Ap. C", "§3.2", "Ap. C", "§3.2", "Ap. C", "§3.2", "Ap. C", "§3.2"]];
-  for (let i = 0; i < T.equivalenciaRF.length; i += 4)
-    filas.push(T.equivalenciaRF.slice(i, i + 4).flat());
-  return tabla(Array(8).fill(1170), filas, { tam: 9 });
-};
 const sReq = sec([
   titulo("3. Requerimientos de información", 1),
   titulo("3.1 Entrevistas", 2),
   ...parrafos(T.entrevistas.intro),
   ...T.entrevistas.lista.flatMap(entrevista),
-  titulo("Conclusiones de las entrevistas", 3),
-  ...parrafos(T.entrevistas.conclusion),
 
   titulo("3.2 Definición del problema", 2, { nuevaPagina: true }),
   ...parrafos(T.problema.parrafos),
@@ -158,8 +152,6 @@ const sReq = sec([
   titulo("3.5 Requerimientos funcionales", 2, { nuevaPagina: true }),
   ...parrafos(T.rf.intro),
   tabla([700, 1900, 4460, 1100, 1200], [["Núm.", "Nombre", "Descripción", "Prioridad", "Usuario"], ...T.rf.filas], { tam: 9, noPartirFilas: true }),
-  p("Equivalencia entre la numeración del Apéndice C de la ERS (la que se usa en este documento) y la de las fichas de la sección 3.2 de la ERS:", { ...J, antes: 200, conSiguiente: true }),
-  equivalencia(),
 
   titulo("3.6 Requerimientos no funcionales", 2, { nuevaPagina: true }),
   ...parrafos(T.rnf.intro),
@@ -183,18 +175,11 @@ const sPropuesta = sec([
   ...parrafos(T.propuesta.parrafos),
   etiqueta("Módulos del sistema"),
   tabla([1600, 6160, 1600], [["Módulo", "Funciones principales", "Casos de uso"], ...T.propuesta.modulos], { tam: 9 }),
-  etiqueta("Tecnología (arquitectura de tres capas)"),
-  tabla([1800, 2600, 4960], [["Capa", "Tecnología", "Función"], ...T.propuesta.tecnologia], { tam: 9 }),
-  etiqueta("Beneficios esperados"),
-  ...vinetas(T.propuesta.beneficios),
-  etiqueta("Fuera del alcance de esta versión"),
-  ...vinetas(T.propuesta.fueraDeAlcance),
 ]);
 
 const sDiagCU = sec([
   titulo("4.2 Diagrama de casos de uso y escenarios", 2),
   ...parrafos(T.introCasosUso),
-  p("En las páginas siguientes al diagrama se presenta la tabla descriptiva del escenario de cada caso de uso.", J),
   imagen(path.join(FIG, "casos_uso.png"), { altoMaxPx: 560, conSiguiente: true }),
   pieFigura("Figura 4.1. Diagrama de casos de uso del SIA-NP."),
 ]);
@@ -204,11 +189,12 @@ const descAct = [
   titulo("Descripción de cada diagrama", 4),
   ...Object.entries(T.descripcionesActividad).flatMap(([cu, d]) => [p([run(cu + ". ", { negrita: true }), run(d)], J)]),
 ];
-// El primer bloque capturado de 02 es la introducción; ahí van las descripciones breves.
-const sAct = conEncabezado([titulo("4.3 Diagramas de actividad en carril", 2, { nuevaPagina: false })], ENT.act);
-sAct[0] = { ...sAct[0], children: [...sAct[0].children, ...descAct] };
+// La introducción y la notación de 02 se quitan; las descripciones breves van en su propia página
+// y después un diagrama por página.
+const sAct = [sec([titulo("4.3 Diagramas de actividad en carril", 2), ...descAct]), ...conEncabezado([], ENT.act)];
 
-const sSec = conEncabezado([titulo("4.4 Diagramas de secuencia", 2)], ENT.sec);
+// 4.4 va en su propia página: con el título encima, el pie de la figura SD1 se pasaba solo a la siguiente.
+const sSec = [sec([titulo("4.4 Diagramas de secuencia", 2), ...parrafos(T.introSecuencia)]), ...conEncabezado([], ENT.sec)];
 const sCRC = conEncabezado([titulo("4.5 Tarjetas CRC", 2)], ENT.crc);
 
 const sModelo = [
@@ -216,15 +202,17 @@ const sModelo = [
     titulo("4.6 Modelo de datos: diccionario de datos y diagrama entidad-relación", 2),
     ...parrafos(T.introModeloDatos),
   ]),
-  ...conEncabezado([titulo("Diccionario de datos", 3)], ENT.dic),
-  sec(bdMer),
+  ...conEncabezado([], ENT.dic),
+  sec([...bdMer, p(T.textoMer, J)]),
   sec(bdFigMer, true, 1080),
 ];
 // La primera sección del modelo queda casi vacía: se une con la primera del diccionario.
 sModelo.splice(0, 2, { ...sModelo[1], children: [...sModelo[0].children, ...sModelo[1].children] });
 
 // ---------------- 5. Diseño ----------------
-const sCla = conEncabezado([titulo("5. Diseño", 1), ...parrafos(INTRO_DISENO), titulo("5.1 Diagrama de clases", 2)], ENT.cla);
+// El diagrama de clases ocupa una página completa: el título 5.1 y su descripción van con la intro del capítulo.
+const sCla = [sec([titulo("5. Diseño", 1), ...parrafos(INTRO_DISENO), titulo("5.1 Diagrama de clases", 2), ...parrafos(T.introClases)]),
+  ...conEncabezado([], ENT.cla)];
 const sEst = conEncabezado([titulo("5.2 Diagrama de transición de estados", 2)], ENT.est);
 const sBD = [
   sec([
@@ -234,7 +222,7 @@ const sBD = [
     ...bdLogico,
   ]),
   sec(bdFigLog, true, 1080),
-  sec([...bdCreacion, titulo("Base de datos normalizada", 3), ...bdNormal, ...bdCreada]),
+  sec([titulo("Base de datos normalizada", 3), ...bdNormal]),
 ];
 const sInt = conEncabezado([titulo("5.4 Diseño de entradas e interfaces del sistema", 2)], ENT.int);
 const sSal = conEncabezado([titulo("5.5 Diseño de salidas (consultas y reportes)", 2)], ENT.sal);
@@ -246,7 +234,7 @@ const sMod = sec([
 ]);
 const sCom = conEncabezado([titulo("5.7 Diagrama de componentes", 2)], ENT.com);
 
-// ---------------- 6. Conclusión y 7. Anexos ----------------
+// ---------------- 6. Anexos ----------------
 const CHECK = [
   ["Portada", "1", "Portada", "Sí"],
   ["Tabla de contenido (índice)", "1", "Índice", "Sí"],
@@ -271,7 +259,7 @@ const CHECK = [
   ["Diseño de salidas (consultas y reportes)", "5", "5.5", "Sí"],
   ["Estructura modular del sistema", "2", "5.6", "Sí"],
   ["Diagrama de componentes", "3", "5.7", "Sí"],
-  ["Anexos: documentos fuente, imágenes de entrevistas y checklist", "3", "7", "Sí"],
+  ["Anexos: documentos fuente, imágenes de entrevistas y checklist", "3", "6", "Sí"],
 ];
 const EXCEL = [
   ["ers_excel-000.png", "Excel actual del cliente — hoja \"INV ALMACÉN\" (control principal de inventario con 454 registros)."],
@@ -279,26 +267,17 @@ const EXCEL = [
   ["ers_excel-004.png", "Excel actual del cliente — hoja \"Hoja4\" (precios unitarios, IVA y márgenes)."],
 ];
 const sFin = sec([
-  titulo("6. Conclusión", 1),
-  ...parrafos(T.conclusion),
-  titulo("Referencias", 2),
-  ...[
-    "Kendall, K. E. y Kendall, J. E. (2011). Análisis y diseño de sistemas (8a ed.). México: Pearson Educación. Cap. 10 “Análisis y diseño de sistemas orientados a objetos mediante el uso de UML”, cap. 11 “Diseño de una salida eficaz” y cap. 12 “Diseño de una entrada eficaz”.",
-    "Equipo Grupo S5A (2026). Especificación de requerimientos de software SIA-NP (IEEE 830), con los apéndices A (entrevistas), B (Excel actual) y C (requerimientos).",
-    "Equipo Grupo S5A (2026). Proyecto de Taller de Base de Datos, Parte I: diseño y creación de la base de datos SIA-NP.",
-    "IEEE (1998). IEEE Std 830-1998, Recommended Practice for Software Requirements Specifications.",
-  ].map((t) => p(t, { ...J, sangria: 0 })),
-  titulo("7. Anexos", 1, { nuevaPagina: true }),
-  titulo("7.1 Documentos fuente", 2),
+  titulo("6. Anexos", 1),
+  titulo("6.1 Documentos fuente", 2),
   p("Documentos que hoy usa Neumática del Pacífico y de los que salen los datos del sistema:", J),
   tabla([2600, 4160, 2600], [["Documento", "Descripción", "Dato que aporta"], ...T.anexoDocumentosFuente], { tam: 9, noPartirFilas: true }),
-  titulo("7.2 Imágenes de las entrevistas con el cliente", 2, { nuevaPagina: true }),
+  titulo("6.2 Imágenes de las entrevistas con el cliente", 2, { nuevaPagina: true }),
   p(T.notaImagenesEntrevistas, J),
   ...EXCEL.flatMap(([f, pie], i) => [
     imagen(path.join(FIG, f), { altoMaxPx: 380, conSiguiente: true }),
-    pieFigura(`Figura 7.${i + 1}. ${pie}`),
+    pieFigura(`Figura 6.${i + 1}. ${pie}`),
   ]),
-  titulo("7.3 Checklist de los entregables", 2, { nuevaPagina: true }),
+  titulo("6.3 Checklist de los entregables", 2, { nuevaPagina: true }),
   p("Relación de los puntos de la rúbrica del Trabajo Final con la sección de este documento donde se cubren:", J),
   tabla([5160, 900, 1700, 1600], [["Punto de la rúbrica", "Valor", "Sección", "Incluido"], ...CHECK], { tam: 9, noPartirFilas: true }),
 ]);

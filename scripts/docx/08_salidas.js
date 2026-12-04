@@ -554,9 +554,11 @@ const hijos = [
   ...PREGUNTAS.map((q) => vineta(q)),
 
   titulo("5. Inventario de salidas del SIA-NP"),
-  p("La Tabla 2 resume las diez salidas del sistema con su tipo, tecnología, destino y el requerimiento que las origina. En la sección 6 se detalla cada una.", J),
+  // En el trabajo final no van los objetivos (Tabla 1) ni la sección 6 numerada.
+  p(CAPTURA ? "La siguiente tabla resume las diez salidas del sistema con su tipo, tecnología, destino y el requerimiento que las origina. Después se detalla cada una."
+    : "La Tabla 2 resume las diez salidas del sistema con su tipo, tecnología, destino y el requerimiento que las origina. En la sección 6 se detalla cada una.", J),
   tabla([2500, 1200, 2360, 2000, 1300], inventario, { noPartirFilas: true, tam: 10 }),
-  pieFigura("Tabla 2. Inventario de salidas del sistema."),
+  pieFigura(CAPTURA ? "Tabla. Inventario de salidas del sistema." : "Tabla 2. Inventario de salidas del sistema."),
 
   "@@RESUMEN@@",
   titulo("6. Diseño de cada salida", 1, { nuevaPagina: true }),
