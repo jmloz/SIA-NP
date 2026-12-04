@@ -14,10 +14,10 @@ module.exports = {
   datosCliente: [
     ["Nombre de la empresa", "Neumática del Pacífico"],
     ["Giro", "Comercialización de piezas, refacciones y accesorios neumáticos"],
-    ["Ubicación", "Hermosillo, Sonora. A largo plazo se contempla abrir una sucursal en Guaymas (ERS §2.6)"],
+    ["Ubicación", "Hermosillo, Sonora. A largo plazo se contempla abrir una sucursal en Guaymas"],
     ["Productos que maneja", "Mangueras, racores, válvulas, electroválvulas, cilindros, unidades FRL, compresores, manómetros y lubricantes; alrededor de 1,200 productos diferentes"],
     ["Proveedores", "Cerca de 35 proveedores activos, locales, nacionales y de importación"],
-    ["Horario de operación", "De lunes a sábado; el sábado es medio turno, de 8:00 a 13:00 (ERS §3.3.4)"],
+    ["Horario de operación", "De lunes a sábado; el sábado es medio turno, de 8:00 a 13:00"],
     ["Control actual del inventario", "Libro físico de remisiones y archivo de Excel que se actualiza al final del día"],
     ["Patrocinadora del proyecto", "Paulina Pérez Estrada, CEO (Dirección General)"],
     ["Encargado de Almacén", "Lodevar Pablovich"],
@@ -38,7 +38,7 @@ module.exports = {
 
   entrevistas: {
     intro: [
-      "Los requerimientos se obtuvieron mediante entrevistas con los cuatro usuarios clave de Neumática del Pacífico, realizadas en mayo de 2026 como parte del 4.º avance del trabajo final (ERS §1.5). La ERS conserva un resumen de cada entrevista (Apéndice A), que es el que se presenta a continuación: puesto, antigüedad en la empresa, temas tratados y lo que cada persona solicita al sistema.",
+      "Los requerimientos se obtuvieron mediante entrevistas con los cuatro usuarios clave de Neumática del Pacífico, realizadas en mayo de 2026. De cada entrevista se presenta el puesto, la antigüedad en la empresa, los temas tratados y lo que la persona solicita al sistema.",
     ],
     lista: [
       {
@@ -113,7 +113,7 @@ module.exports = {
   problema: {
     parrafos: [
       "Neumática del Pacífico controla su inventario con un libro físico de remisiones y con un archivo de Excel que se actualiza al final del día. Este esquema no garantiza que la existencia registrada coincida con la mercancía que hay en el almacén, y el principal problema que reportó el encargado de almacén es vender mercancía que el sistema dice tener y que físicamente no está.",
-      "Las inconsistencias se detectaron en las entrevistas y en la revisión del Excel actual (Apéndice B de la ERS), que contiene 454 registros en la hoja \"INV ALMACÉN\".",
+      "Las inconsistencias se detectaron en las entrevistas y en la revisión del Excel actual, que contiene 454 registros en la hoja \"INV ALMACÉN\".",
     ],
     puntos: [
       "La diferencia entre el inventario físico y el del sistema es de alrededor del 5 %, y la dirección estima pérdidas del 8 al 10 % del margen anual por inventarios mal controlados.",
@@ -136,7 +136,7 @@ module.exports = {
 
   reqUsuario: {
     intro: [
-      "La ERS no separa los requerimientos de usuario de los de sistema. Para este documento, los requerimientos de usuario son las necesidades expresadas en el lenguaje de cada usuario, tomadas de las entrevistas y de los perfiles de usuario (ERS §2.3); cada uno indica los requerimientos funcionales (RF) que lo atienden.",
+      "Los requerimientos de usuario son las necesidades expresadas en el lenguaje de cada usuario, tomadas de las entrevistas; cada uno indica los requerimientos funcionales (RF) que lo atienden.",
     ],
     filas: [
       ["RU1", "Encargado de Almacén", "Quiero que lo que el sistema dice que hay en el almacén sea lo que hay físicamente, para no vender mercancía que no tengo.", "RF3, RF6, RF19"],
@@ -163,7 +163,7 @@ module.exports = {
 
   reqSistema: {
     intro: [
-      "Los requerimientos de sistema describen las condiciones técnicas bajo las cuales debe construirse y operar el SIA-NP: plataforma, hardware, software, comunicación y restricciones. Se tomaron de las restricciones (ERS §2.4), de las interfaces (ERS §3.1) y de la evolución prevista (ERS §2.5 y §2.6).",
+      "Los requerimientos de sistema describen las condiciones técnicas bajo las cuales debe construirse y operar el SIA-NP: plataforma, hardware, software, comunicación y restricciones.",
     ],
     filas: [
       ["RS1", "Plataforma", "El sistema será una aplicación web independiente, hecha a la medida, que sustituye el control en libros físicos y hojas de cálculo."],
@@ -171,8 +171,8 @@ module.exports = {
       ["RS3", "Navegador", "Debe funcionar en Google Chrome, Mozilla Firefox o Microsoft Edge actualizados, con diseño responsivo para PC, tablet y teléfono."],
       ["RS4", "Sistema operativo del cliente", "Windows 10 o superior, Android, iOS o cualquier sistema actualizado que soporte un navegador moderno."],
       ["RS5", "Equipo mínimo", "Procesador de 2.0 GHz o superior, 4 GB de RAM o más y, en el servidor, 50 GB de disco disponibles."],
-      ["RS6", "Base de datos", "Sistema gestor de base de datos relacional en el servidor. La ERS lo dejó por definir; en el diseño se eligió Microsoft SQL Server 2022."],
-      ["RS7", "Servidor de aplicaciones", "Servidor de aplicaciones web con la lógica del sistema. La ERS lo dejó por definir; en el diseño se eligió Node.js con Express."],
+      ["RS6", "Base de datos", "Sistema gestor de base de datos relacional en el servidor: Microsoft SQL Server 2022."],
+      ["RS7", "Servidor de aplicaciones", "Servidor de aplicaciones web con la lógica del sistema: Node.js con Express."],
       ["RS8", "Comunicación", "Comunicación cliente-servidor por red local o internet mediante HTTPS."],
       ["RS9", "Red", "Conexión a internet o red local en todos los puestos de uso."],
       ["RS10", "Lector de código de barras", "Pistola USB o Bluetooth en modo HID (emula un teclado) para mostrador, recepción, surtido y conteos, sin software del fabricante."],
@@ -187,7 +187,7 @@ module.exports = {
 
   rf: {
     intro: [
-      "Se presentan los 20 requerimientos funcionales con la numeración del Apéndice C de la ERS (RF1 a RF20), que es la que usan todos los entregables del equipo. La descripción, la prioridad y el usuario que lo solicita se tomaron de la ficha equivalente de la sección 3.2 de la ERS, que usa otra numeración.",
+      "Se presentan los 20 requerimientos funcionales del sistema (RF1 a RF20) con su descripción, su prioridad y el usuario que lo solicita.",
       "Prioridad: Alta/Esencial es necesaria para que otros requisitos funcionen; Media/Deseado es importante pero puede esperar.",
     ],
     filas: [
@@ -224,7 +224,7 @@ module.exports = {
 
   rnf: {
     intro: [
-      "Se presentan los 9 requerimientos no funcionales del Apéndice C de la ERS. La descripción se tomó de la sección 3.3 de la ERS cuando existe; en los casos en que esa sección no los desarrolla (Usabilidad, Respaldo y auditoría, y Escalabilidad) se redactó con lo que la ERS dice en otras partes, y la columna Origen indica de dónde viene.",
+      "Se presentan los 9 requerimientos no funcionales del sistema (RNF1 a RNF9) con su descripción.",
     ],
     filas: [
       ["RNF1", "Rendimiento", "Las consultas de existencia desde el mostrador deben resolverse en pocos segundos, sin exceder nunca los diez segundos. Los reportes operativos no deben afectar significativamente el tráfico de la red.", "ERS §3.3.1"],
@@ -281,7 +281,7 @@ module.exports = {
     "Los casos de uso son ocho: CU1 Registrar Movimientos, CU2 Consultar Kardex, CU3 Realizar Inventario Físico, CU4 Registrar Devolución de Cliente, CU5 Generar Orden de Compra, CU6 Recibir Mercancía contra Orden de Compra, CU7 Visualizar Dashboard de KPIs y CU8 Autenticar Usuario. Después del diagrama se incluye, para cada uno, la tabla que describe su escenario: actores, precondiciones, flujo normal, flujos alternos y postcondiciones. El equipo considera críticos a CU1 y CU6, porque de ellos depende la confiabilidad de la existencia.",
   ],
   introEstructuraModular: [
-    "El SIA-NP se organiza en cinco módulos principales: Seguridad, Catálogos, Almacén, Compras y Dirección, cada uno con sus submódulos (ERS §2.1, Figura 1). El organigrama muestra esa descomposición jerárquica del sistema.",
+    "El SIA-NP se organiza en cinco módulos principales: Seguridad, Catálogos, Almacén, Compras y Dirección, cada uno con sus submódulos. El organigrama muestra esa descomposición jerárquica del sistema.",
     "La división sigue las áreas de la empresa y sus usuarios: el módulo de Almacén atiende al encargado y al auxiliar, el de Compras a la encargada de compras y el de Dirección a la Dirección General, mientras que Seguridad y Catálogos dan servicio a todos. Al ser modular, se pueden agregar funciones sin afectar a las existentes (RNF7).",
   ],
   introModeloDatos: [
@@ -313,7 +313,7 @@ module.exports = {
     ["Lista de proveedores", "Relación de los proveedores de la empresa.", "Razón social, RFC, clasificación, contacto, teléfono, correo y tiempo de entrega."],
   ],
 
-  notaImagenesEntrevistas: "No se tomaron fotografías durante las entrevistas. Las entrevistas con los usuarios clave se documentaron por escrito y su resumen se presenta en la sección 3.1 (Apéndice A de la ERS). Como evidencia gráfica de la problemática se anexan las capturas del archivo de Excel que Neumática del Pacífico usa actualmente para controlar su inventario (Apéndice B de la ERS).",
+  notaImagenesEntrevistas: "No se tomaron fotografías durante las entrevistas. Las entrevistas con los usuarios clave se documentaron por escrito y su resumen se presenta en la sección 3.1. Como evidencia gráfica de la problemática se anexan las capturas del archivo de Excel que Neumática del Pacífico usa actualmente para controlar su inventario: la hoja \"INV ALMACÉN\" (control principal, 454 registros), la hoja \"Hoja3\" (ubicación física por rack y caja) y la hoja \"Hoja4\" (precios unitarios, IVA y márgenes).",
 
   conclusion: [
     "El trabajo permitió recorrer el proceso completo de la ingeniería de software con un cliente real: se partió de entrevistas con los usuarios de Neumática del Pacífico, se definió el problema (inventarios que no coinciden con la realidad, con una diferencia de alrededor del 5 %), se especificaron 20 requerimientos funcionales y 9 no funcionales, y a partir de ellos se elaboraron los modelos de análisis y de diseño: casos de uso, actividades, secuencia, CRC, clases, estados, base de datos, interfaces, salidas y componentes.",

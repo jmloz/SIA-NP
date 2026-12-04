@@ -155,18 +155,18 @@ const sReq = sec([
 
   titulo("3.6 Requerimientos no funcionales", 2, { nuevaPagina: true }),
   ...parrafos(T.rnf.intro),
-  tabla([800, 1700, 5160, 1700], [["Núm.", "Nombre", "Descripción", "Origen en la ERS"], ...T.rnf.filas], { tam: 9, noPartirFilas: true }),
+  tabla([800, 2000, 6560], [["Núm.", "Nombre", "Descripción"], ...T.rnf.filas.map((f) => f.slice(0, 3))], { tam: 9, noPartirFilas: true }),
 ]);
 
 // ---------------- 4. Análisis ----------------
 // Introducción única de cada capítulo (sustituye las introducciones propias de cada entregable).
 const INTRO_ANALISIS = [
-  "El análisis describe qué debe hacer el sistema, sin decidir todavía cómo se construye. Parte de la propuesta de solución y la detalla con las técnicas del análisis orientado a objetos de Kendall y Kendall (cap. 10).",
+  "El análisis describe qué debe hacer el sistema, sin decidir todavía cómo se construye. Parte de la propuesta de solución y la detalla con las técnicas del análisis orientado a objetos.",
   "Los casos de uso muestran qué hace cada usuario con el sistema; sus escenarios dan el flujo normal y los alternos. Los diagramas de actividad en carril muestran ese mismo flujo repartido entre el actor y el sistema. Los diagramas de secuencia, de los dos casos de uso críticos (CU1 y CU6), muestran los mensajes entre los objetos. Las tarjetas CRC reparten las responsabilidades entre las clases, y el modelo de datos (diccionario y diagrama entidad-relación) define la información que el sistema guarda.",
 ];
 const INTRO_DISENO = [
   "El diseño decide cómo se construye el sistema a partir del análisis. El diagrama de clases formaliza las tarjetas CRC con atributos, métodos y relaciones; el diagrama de transición de estados describe el ciclo de vida de la orden de compra; y el diseño de la base de datos convierte el modelo entidad-relación en tablas normalizadas de SQL Server.",
-  "Después se presentan las entradas (las pantallas de captura, con un diseño estándar), las salidas (consultas y reportes, siguiendo el cap. 11 del libro), la estructura modular del sistema y el diagrama de componentes, que muestra la arquitectura de tres capas con la que se construyó el prototipo.",
+  "Después se presentan las entradas (las pantallas de captura, con un diseño estándar), las salidas (consultas y reportes), la estructura modular del sistema y el diagrama de componentes, que muestra la arquitectura de tres capas con la que se construyó el prototipo.",
 ];
 const sPropuesta = sec([
   titulo("4. Análisis", 1),
@@ -282,6 +282,42 @@ const sFin = sec([
   tabla([5160, 900, 1700, 1600], [["Punto de la rúbrica", "Valor", "Sección", "Incluido"], ...CHECK], { tam: 9, noPartirFilas: true }),
 ]);
 
+// ---------------- Sin pies de figura ni de tabla ----------------
+// La maestra pidió quitar las "referencias de tablas": se eliminan los párrafos que empiezan con
+// "Figura N." o "Tabla N." (los de pieFigura, los de los escenarios de CU y los del módulo de BD).
+function textoDe(n, vistos = new Set()) {
+  if (typeof n === "string") return n;
+  if (n == null || typeof n !== "object" || vistos.has(n)) return "";
+  vistos.add(n);
+  if (Array.isArray(n)) return n.map((x) => textoDe(x, vistos)).join("");
+  return n.root ? textoDe(n.root, vistos) : "";
+}
+const ES_PIE = /^(Figura|Tabla)(\s+[\d.]+)?\.\s/;
+const sinPies = (s) => ({ ...s, children: s.children.filter((h) => !(h instanceof Paragraph && ES_PIE.test(textoDe(h).trim()))) });
+
+// Citas a la ERS y al libro, y frases que nombran figuras o tablas, dentro de los textos de los
+// entregables (salidas y estados): se cambian aquí para no tocar sus generadores.
+const REEMPLAZOS = [
+  [/,? ?\(Kendall,? pp?\. ?[\d–-]+\)/g, ""],
+  [/, Apéndice C\)/g, ")"],
+  [/^Tipo \(Kendall\)$/, "Tipo"],
+  [/^La Figura 1 muestra los seis estados/, "El diagrama muestra los seis estados"],
+  [/^La Tabla 1 describe cada estado/, "La siguiente tabla describe cada estado"],
+  [/^La Tabla 2 lista las transiciones de la Figura 1 con el caso de uso y el requerimiento del Apéndice C de la ERS con que se relacionan/,
+    "La siguiente tabla lista las transiciones del diagrama con el caso de uso y el requerimiento con que se relacionan"],
+];
+function reemplazar(n, vistos = new Set()) {
+  if (n == null || typeof n !== "object" || vistos.has(n)) return;
+  vistos.add(n);
+  const arr = Array.isArray(n) ? n : n.root;
+  if (!Array.isArray(arr)) return;
+  arr.forEach((x, i) => {
+    if (typeof x === "string") arr[i] = REEMPLAZOS.reduce((t, [re, por]) => t.replace(re, por), x);
+    else reemplazar(x, vistos);
+  });
+}
+const limpiar = (s) => { const r = sinPies(s); r.children.forEach((h) => reemplazar(h)); return r; };
+
 // ---------------- Documento ----------------
 const NEGRO = "000000";
 const estilo = (n, tam) => ({ id: "Heading" + n, name: "Heading " + n, basedOn: "Normal", next: "Normal", quickFormat: true,
@@ -300,7 +336,7 @@ const doc = new DocumentoReal({
     sPropuesta, sDiagCU, ...sCU, ...sAct, ...sSec, ...sCRC, ...sModelo,
     ...sCla, ...sEst, ...sBD, ...sInt, ...sSal, sMod, ...sCom,
     sFin,
-  ],
+  ].map(limpiar),
 });
 
 const fs = require("fs");
