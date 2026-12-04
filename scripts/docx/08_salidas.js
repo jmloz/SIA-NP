@@ -74,9 +74,10 @@ function salida(num, nombre, op) {
     ...op.maqueta,
     pieFigura(op.pieMaqueta),
   ];
-  // En el trabajo final (modo captura) las respuestas van juntas en una tabla resumen.
+  // En el trabajo final (modo captura) solo van título, descripción y maqueta: la clasificación
+  // ya está en el inventario de salidas y la maestra pidió quitar las descripciones de más.
   RESPUESTAS.push([`${num} ${nombre}`, op.respuestas]);
-  if (CAPTURA) return bloque;
+  if (CAPTURA) return [bloque[0], bloque[1], ...op.maqueta];
   bloque.push(
     p("Preguntas para elegir la tecnología de salida", { negrita: true, antes: 60 }),
     tablaPreguntas(op.respuestas),

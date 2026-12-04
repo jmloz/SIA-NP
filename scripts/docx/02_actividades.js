@@ -40,7 +40,8 @@ const inicio = [
 const MARGEN = 720;
 const figuras = casos.map(([clave, nombre], i) => [
   titulo(nombre, 2),
-  imagen(path.join(FIG, clave + ".png"), { anchoPx: 720, altoMaxPx: 905, conSiguiente: true }),
+  // En el trabajo final cada diagrama lleva arriba su descripción breve: se reduce un poco para que quepa.
+  imagen(path.join(FIG, clave + ".png"), { anchoPx: 720, altoMaxPx: C.CAPTURA ? 800 : 905, conSiguiente: true }),
   pieFigura(`Figura ${i + 1}. Diagrama de actividad en carril del caso de uso ${clave}.`),
 ]);
 

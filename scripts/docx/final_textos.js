@@ -1,14 +1,13 @@
 // Textos nuevos del Trabajo Final de Fundamentos de Ingeniería de Software (solo datos).
 // Fuentes: ERS_SIA-NP.pdf (numeración de RF del Apéndice C), Proyecto_BD_Parte_I_SIA-NP.pdf,
 // docs/PLAN_SISTEMA_REAL.md, app/README.md y entregable 10 (componentes).
-// Misión y visión: propuesta del equipo (no existen en las fuentes).
+// Misión y visión: redactadas por el equipo y verificadas con la empresa (dic 2026).
 
 module.exports = {
   introduccion: [
-    "La materia de Fundamentos de Ingeniería de Software tiene como propósito que el estudiante conozca y aplique las etapas básicas con que se construye un sistema de software: levantar los requerimientos del cliente, analizarlos, diseñar una solución y documentarla con técnicas y notaciones estándar, entre ellas UML. En el curso se trabajó con el enfoque orientado a objetos descrito en el capítulo 10 de Kendall y Kendall, y el trabajo final reúne todo lo elaborado durante el semestre en un solo documento.",
-    "El cliente del proyecto es Neumática del Pacífico, una empresa de Hermosillo, Sonora, que comercializa piezas, refacciones y accesorios neumáticos: mangueras, racores, válvulas, electroválvulas, cilindros, unidades FRL, compresores, manómetros y lubricantes. Hoy controla su inventario con un libro físico de remisiones y con hojas de Excel, lo que provoca diferencias entre la existencia registrada y la mercancía que realmente hay en el almacén. A partir de ahí el equipo propone el Sistema de Inventario y Almacén (SIA-NP).",
-    "El documento sigue el orden de la rúbrica. Primero se presentan los requerimientos de información: las entrevistas con los usuarios clave, la definición del problema y los requerimientos de usuario, de sistema, funcionales y no funcionales. Después viene el análisis, con la propuesta de solución, los casos de uso, los diagramas de actividad y de secuencia, las tarjetas CRC y el modelo de datos. Luego se presenta el diseño: el diagrama de clases, el de transición de estados, la base de datos, las entradas y salidas del sistema, la estructura modular y el diagrama de componentes.",
-    "Al final se incluyen los anexos: los documentos fuente con los que hoy opera la empresa, la evidencia de las entrevistas y el checklist de los entregables. Además del documento, el equipo construyó un prototipo funcional del sistema que se demostró en clase; no se trata de una implantación real en la empresa.",
+    "La materia de Fundamentos de Ingeniería de Software tiene como propósito que el estudiante aplique las etapas básicas para construir un sistema de software: obtener los requerimientos del cliente, analizarlos y diseñar una solución, documentada con el enfoque orientado a objetos y UML del libro de Kendall y Kendall.",
+    "El cliente es Neumática del Pacífico, empresa de Hermosillo, Sonora, que vende refacciones y accesorios neumáticos y hoy controla su inventario con un libro de remisiones y hojas de Excel. Para ella se propone el Sistema de Inventario y Almacén (SIA-NP).",
+    "El documento presenta los requerimientos de información, el análisis y el diseño del sistema, y al final los anexos.",
   ],
 
   datosCliente: [
@@ -34,7 +33,6 @@ module.exports = {
     ["Trabajo en equipo", "Almacén, compras y dirección trabajan con la misma información."],
     ["Mejora continua", "Reducir errores y pérdidas revisando de forma periódica los procesos y el inventario."],
   ],
-  notaMisionVision: "La misión y la visión son una propuesta del equipo, elaborada a partir de las entrevistas con el personal de Neumática del Pacífico, porque las fuentes del proyecto no incluyen un planteamiento oficial de la empresa. Están pendientes de validación por la Dirección General.",
 
   entrevistas: {
     intro: [
@@ -112,25 +110,14 @@ module.exports = {
 
   problema: {
     parrafos: [
-      "Neumática del Pacífico controla su inventario con un libro físico de remisiones y con un archivo de Excel que se actualiza al final del día. Este esquema no garantiza que la existencia registrada coincida con la mercancía que hay en el almacén, y el principal problema que reportó el encargado de almacén es vender mercancía que el sistema dice tener y que físicamente no está.",
-      "Las inconsistencias se detectaron en las entrevistas y en la revisión del Excel actual, que contiene 454 registros en la hoja \"INV ALMACÉN\".",
+      "Neumática del Pacífico controla su inventario con un libro de remisiones y un Excel que se actualiza al final del día, por lo que la existencia registrada no coincide con la mercancía del almacén y se venden productos que no hay.",
     ],
     puntos: [
-      "La diferencia entre el inventario físico y el del sistema es de alrededor del 5 %, y la dirección estima pérdidas del 8 al 10 % del margen anual por inventarios mal controlados.",
-      "La columna de ubicación está vacía para muchos productos, por lo que encontrarlos depende de la memoria del personal.",
-      "Los mismos números de parte aparecen en las hojas \"INV ALMACÉN\" y \"Hoja4\", lo que genera riesgo de datos contradictorios.",
-      "No existe registro de quién hizo cada movimiento ni cuándo: no hay kardex ni bitácora.",
-      "Las órdenes de compra se elaboran en Word con una plantilla manual y la recepción de mercancía no queda ligada a la orden.",
-      "Las celdas resaltadas en amarillo marcan productos críticos sin un criterio estandarizado, y el IVA y el margen se calculan a mano en una hoja separada.",
-      "Las órdenes de surtido impresas a veces son ilegibles y el personal confunde piezas parecidas (racores de distintos diámetros, mangueras del mismo color).",
-      "Una hoja de cálculo no impone reglas de validación: acepta cantidades negativas, códigos repetidos o fechas incorrectas.",
-    ],
-    consecuencias: [
-      "Ventas de productos que no existen físicamente y clientes insatisfechos.",
-      "Pérdidas estimadas del 8 al 10 % del margen anual.",
-      "Tiempo perdido en localizar productos y en conteos para encontrar diferencias.",
-      "Falta de visibilidad de la dirección sobre el estado real del inventario y de las compras.",
-      "Imposibilidad de saber qué órdenes de compra están pendientes de surtir.",
+      "La diferencia entre el inventario físico y el del sistema es de alrededor del 5 %, con pérdidas estimadas del 8 al 10 % del margen anual.",
+      "Muchos productos no tienen ubicación registrada y encontrarlos depende de la memoria del personal.",
+      "No hay kardex ni bitácora: no se sabe quién hizo cada movimiento ni cuándo.",
+      "Las órdenes de compra se hacen en Word y la recepción no queda ligada a la orden.",
+      "Las órdenes de surtido a veces son ilegibles y se confunden piezas parecidas.",
     ],
   },
 
@@ -241,9 +228,7 @@ module.exports = {
 
   propuesta: {
     parrafos: [
-      "La propuesta es el Sistema de Inventario y Almacén de Neumática del Pacífico (SIA-NP): un sistema web hecho a la medida que sustituye el libro de remisiones y las hojas de Excel. Se usa desde el navegador, con interfaces adaptadas a PC, tablet y teléfono, para que lo puedan emplear tanto en la oficina como en el piso del almacén.",
-      "El sistema registra cada entrada, salida, ajuste y devolución con su responsable y su documento de referencia, y actualiza la existencia en una sola transacción: el movimiento se guarda completo o no se guarda. Con esto la información del almacén, de compras y de la dirección sale de una misma base de datos.",
-      "La arquitectura tiene tres capas: presentación (React), lógica de negocio (Express) y datos (SQL Server). Se organiza en cinco módulos y cubre los casos de uso CU1 a CU8. Como parte del trabajo se construyó un prototipo funcional que se demostró en clase.",
+      "Se propone el SIA-NP, un sistema web a la medida que sustituye el libro de remisiones y el Excel. Registra cada movimiento con su responsable y su documento, actualiza la existencia al momento y se organiza en cinco módulos:",
     ],
     modulos: [
       ["Seguridad", "Inicio de sesión con cuenta individual, roles y permisos por módulo, bloqueo de la cuenta tras tres intentos fallidos y bitácora de auditoría.", "CU8"],
@@ -277,27 +262,25 @@ module.exports = {
   },
 
   introCasosUso: [
-    "El diagrama de casos de uso muestra qué hace el sistema desde el punto de vista de sus usuarios. Los actores son el Encargado de Almacén, el Auxiliar de Almacén, la Encargada de Compras y la Dirección General, además del Administrador; todos pasan por el caso de uso de autenticación.",
-    "Los casos de uso son ocho: CU1 Registrar Movimientos, CU2 Consultar Kardex, CU3 Realizar Inventario Físico, CU4 Registrar Devolución de Cliente, CU5 Generar Orden de Compra, CU6 Recibir Mercancía contra Orden de Compra, CU7 Visualizar Dashboard de KPIs y CU8 Autenticar Usuario. Después del diagrama se incluye, para cada uno, la tabla que describe su escenario: actores, precondiciones, flujo normal, flujos alternos y postcondiciones. El equipo considera críticos a CU1 y CU6, porque de ellos depende la confiabilidad de la existencia.",
+    "El diagrama muestra los ocho casos de uso del sistema y sus actores; después se presenta la tabla del escenario de cada caso de uso.",
   ],
   introEstructuraModular: [
-    "El SIA-NP se organiza en cinco módulos principales: Seguridad, Catálogos, Almacén, Compras y Dirección, cada uno con sus submódulos. El organigrama muestra esa descomposición jerárquica del sistema.",
-    "La división sigue las áreas de la empresa y sus usuarios: el módulo de Almacén atiende al encargado y al auxiliar, el de Compras a la encargada de compras y el de Dirección a la Dirección General, mientras que Seguridad y Catálogos dan servicio a todos. Al ser modular, se pueden agregar funciones sin afectar a las existentes (RNF7).",
+    "El SIA-NP se divide en cinco módulos: Seguridad, Catálogos, Almacén, Compras y Dirección, cada uno con sus submódulos.",
   ],
   introModeloDatos: [
-    "El modelo de datos del SIA-NP se compone del diccionario de datos, que describe los 114 campos de las 14 tablas de la base de datos con su tipo, tamaño y entidad, y del diagrama entidad-relación, que muestra cómo se relacionan esas tablas entre sí.",
+    "El modelo de datos se compone del diccionario de datos (114 campos de 14 tablas) y del diagrama entidad-relación.",
   ],
   introClases: [
-    "El diagrama de clases del SIA-NP tiene 22 clases: de interfaz (Interfaz, InterfazRegistroMovimientos e InterfazRecepcion), de control (ControladorMovimientos para CU1 y ControladorRecepcion para CU6) y de entidad (Usuario, Producto, Ubicacion, Movimiento y sus subclases Entrada, Salida, Ajuste y Devolucion, Kardex, InventarioFisico, Proveedor, OrdenDeCompra, DetalleOrden, Recepcion, Reporte, DashboardEjecutivo y BitacoraDeAuditoria). La interfaz solo se comunica con su controlador y el controlador con las entidades.",
-    "Primero se muestra el diagrama completo y después cuatro vistas para leerlo con más detalle: interfaz y control, inventario, compras, y reportes y auditoría. Al final se describen las relaciones entre las clases.",
+    "El diagrama tiene 22 clases de interfaz, de control y de entidad. Se presenta completo y después en cuatro vistas.",
   ],
   introSecuencia: [
-    "Se elaboraron los diagramas de secuencia de los dos casos de uso críticos, porque son los que modifican la existencia del inventario: SD1 corresponde a CU6 Recibir mercancía contra orden de compra (RF13) y SD2 a CU1 Registrar movimientos (RF3, RF8, RF9). Cada diagrama se acompaña de quién inicia la secuencia, su objetivo y la descripción del flujo de mensajes.",
+    "Se elaboraron los diagramas de secuencia de los dos casos de uso críticos: CU6 (SD1) y CU1 (SD2).",
   ],
-  textoMer: "El modelo entidad-relación representa los datos que guarda el SIA-NP. Se obtuvo de las clases de entidad del diagrama de clases y se dibujó en notación de Chen extendida. Por su tamaño se presenta en hojas horizontales: primero una vista general con todas las entidades y relaciones, y después un diagrama por catálogo con los atributos de sus entidades.",
+  textoMer: "Se presenta una vista general y después un diagrama por catálogo, en notación de Chen.",
   introBD: [
-    "El diseño de la base de datos parte del análisis orientado a objetos y se implementó en Microsoft SQL Server: el esquema lógico tiene 14 tablas organizadas en cuatro catálogos (productos y ubicaciones, proveedores y compras, usuarios y seguridad, y movimientos de almacén). Las tablas están en tercera forma normal.",
+    "La base de datos se implementó en SQL Server con 14 tablas en cuatro catálogos. Las figuras muestran el esquema de cada catálogo en notación pata de gallo, con sus columnas, tipos y llaves.",
   ],
+  textoNormalizada: "Todas las tablas están en tercera forma normal: los campos son atómicos, no hay dependencias parciales en las llaves compuestas y los datos que dependían de otro campo no clave se movieron a tablas de catálogo:",
 
   // Tabla 2 del Proyecto de BD, Parte I: [documento, descripción, dato que aporta]
   anexoDocumentosFuente: [
@@ -313,7 +296,7 @@ module.exports = {
     ["Lista de proveedores", "Relación de los proveedores de la empresa.", "Razón social, RFC, clasificación, contacto, teléfono, correo y tiempo de entrega."],
   ],
 
-  notaImagenesEntrevistas: "No se tomaron fotografías durante las entrevistas. Las entrevistas con los usuarios clave se documentaron por escrito y su resumen se presenta en la sección 3.1. Como evidencia gráfica de la problemática se anexan las capturas del archivo de Excel que Neumática del Pacífico usa actualmente para controlar su inventario: la hoja \"INV ALMACÉN\" (control principal, 454 registros), la hoja \"Hoja3\" (ubicación física por rack y caja) y la hoja \"Hoja4\" (precios unitarios, IVA y márgenes).",
+  notaImagenesEntrevistas: "No se tomaron fotografías de las entrevistas. Como evidencia se anexan las capturas del Excel con el que la empresa controla hoy su inventario: hojas \"INV ALMACÉN\", \"Hoja3\" y \"Hoja4\".",
 
   conclusion: [
     "El trabajo permitió recorrer el proceso completo de la ingeniería de software con un cliente real: se partió de entrevistas con los usuarios de Neumática del Pacífico, se definió el problema (inventarios que no coinciden con la realidad, con una diferencia de alrededor del 5 %), se especificaron 20 requerimientos funcionales y 9 no funcionales, y a partir de ellos se elaboraron los modelos de análisis y de diseño: casos de uso, actividades, secuencia, CRC, clases, estados, base de datos, interfaces, salidas y componentes.",
@@ -322,13 +305,17 @@ module.exports = {
   ],
   // Descripción breve de cada diagrama de actividad en carril (según scripts/actividades/definiciones.py)
   descripcionesActividad: {
-    CU1: "Tiene dos carriles: Encargado / Auxiliar de Almacén y Sistema SIA-NP. El usuario elige el tipo de movimiento (entrada o salida), busca el producto y captura cantidad, ubicación y documento de referencia; si el producto no existe, el sistema ofrece darlo de alta o cancelar. Al confirmar, el sistema valida los datos y, en las salidas, que la existencia alcance; después, en paralelo, actualiza la existencia, registra el movimiento en el kardex y lo asienta en la bitácora, y muestra el folio. Los alternos son 7a (el usuario cancela y no se modifica el inventario), 8a (salida mayor a la existencia, con alerta) y 8b (falta un campo obligatorio); en 8a y 8b el usuario regresa a la captura.",
-    CU2: "Tiene los carriles Encargado / Auxiliar de Almacén y Sistema SIA-NP. El usuario busca el producto por código, descripción o familia y lo selecciona; el sistema muestra la existencia actual con su ubicación y el historial ordenado por fecha, o la existencia inicial si no hay movimientos. Si la búsqueda no tiene coincidencias, el sistema lo informa y permite buscar de nuevo. De forma opcional el usuario filtra por rango de fechas o tipo de movimiento y exporta el kardex a Excel o CSV.",
-    CU3: "Tiene los carriles Encargado / Auxiliar de Almacén y Sistema SIA-NP. El usuario elige un conteo parcial por familia o completo, el sistema genera la hoja de conteo y el usuario captura lo contado producto por producto; puede dejar el conteo pendiente y retomarlo después. Al terminar, el sistema compara contra la existencia y muestra el reporte de diferencias. Si no hay diferencias cierra el conteo sin ajustes; si las hay, el usuario puede recontar un producto, cancelar el conteo o confirmar el cierre, y entonces el sistema genera los ajustes, actualiza las existencias y registra todo en la bitácora.",
-    CU4: "Tiene los carriles Encargado / Auxiliar de Almacén y Sistema SIA-NP. El usuario busca al cliente (si no existe se ofrece darlo de alta o cancelar), el sistema muestra sus documentos de salida y el usuario selecciona el documento original y los productos a devolver; si no se localiza el documento, se permite el registro manual con autorización. Captura cantidad, motivo y estado de la mercancía; si la cantidad excede lo vendido el sistema alerta y no continúa. Al confirmar, la mercancía en buen estado ingresa al inventario disponible y la dañada se envía a una ubicación de resguardo; luego se actualiza la existencia, se registra el movimiento y se muestra el folio.",
-    CU5: "Tiene los carriles Encargada de Compras y Sistema SIA-NP. Ella selecciona al proveedor (si no existe, se ofrece darlo de alta o cancelar); el sistema puede precargar los productos bajo el punto de reorden si la orden parte de una sugerencia. Se agregan productos con cantidad y precio, el sistema calcula subtotales, impuestos y total, y si hay productos de importación se capturan los costos adicionales. Después se capturan las condiciones de entrega y de pago y se elige emitir o guardar como borrador: el borrador queda en estado Pendiente sin folio definitivo, y al emitir el sistema asigna el folio, guarda la orden como Emitida, genera el documento corporativo y lo registra en la bitácora.",
-    CU6: "Tiene los carriles Encargada de Compras / Encargado de Almacén y Sistema SIA-NP. El usuario busca la orden por folio o proveedor (si no se localiza, puede buscar de nuevo o cancelar), captura las cantidades recibidas, la ubicación y la factura o remisión, y confirma la recepción. El alterno 6a registra la mercancía con defectos como no conforme y el 7a pide autorización cuando lo recibido excede lo solicitado. Después, en paralelo, el sistema genera la entrada al inventario (sin la mercancía no conforme) y actualiza existencias y kardex; la orden pasa a Recibida si fue total o a Parcialmente recibida si fue parcial, y se registra en la bitácora.",
-    CU7: "Tiene los carriles Dirección General, Encargado de Almacén o Encargada de Compras y Sistema SIA-NP. El usuario abre el dashboard y el sistema calcula los indicadores del periodo; si la información es insuficiente, muestra el tablero en cero e informa la situación. Si hay información, muestra el valor del inventario y la rotación, los productos bajo el punto de reorden, y las entradas, salidas y órdenes de compra pendientes. El usuario puede cambiar el periodo (semanal o mensual), exportar el tablero a Excel o CSV y consultar el detalle de un indicador, que solo se despliega si tiene permiso; si no, ve la información resumida.",
-    CU8: "Tiene tres carriles: Usuario, Sistema SIA-NP y Administrador. El usuario abre la pantalla de inicio de sesión y captura su usuario y contraseña; si olvidó la contraseña, solicita al administrador que la restablezca. El sistema valida las credenciales: si son incorrectas muestra un error y, al tercer intento fallido, bloquea la cuenta y avisa al administrador; si la cuenta está inactiva niega el acceso. Con credenciales correctas y cuenta activa, identifica el rol, habilita los módulos y operaciones permitidos, registra el acceso en la bitácora y muestra la pantalla principal.",
+    CU1: "El usuario elige el tipo de movimiento, busca el producto y captura cantidad, ubicación y documento; el sistema valida, actualiza la existencia, el kardex y la bitácora, y muestra el folio. Si cancela, falta un dato o la salida excede la existencia, no se registra.",
+    CU2: "El usuario busca el producto y el sistema muestra su existencia, su ubicación y su historial de movimientos, que se puede filtrar y exportar.",
+    CU3: "El usuario elige un conteo parcial o completo y captura lo contado; el sistema compara contra la existencia, muestra las diferencias y, al cerrar el conteo, genera los ajustes.",
+    CU4: "El usuario selecciona al cliente, el documento de salida y los productos devueltos con su motivo y estado; el sistema regresa al inventario la mercancía en buen estado y registra el movimiento.",
+    CU5: "La Encargada de Compras elige al proveedor y agrega productos con cantidad y precio; el sistema calcula el total y, al emitir, asigna el folio y genera el documento de la orden.",
+    CU6: "El usuario busca la orden de compra y captura lo recibido, la ubicación y la factura; el sistema genera la entrada, actualiza existencia y kardex, y deja la orden Recibida o Parcialmente recibida.",
+    CU7: "El usuario abre el dashboard y el sistema calcula y muestra los indicadores del periodo, que se pueden consultar a detalle o exportar.",
+    CU8: "El usuario captura usuario y contraseña; el sistema los valida, bloquea la cuenta al tercer intento fallido y, si son correctos, habilita los módulos de su rol.",
+  },
+  descripcionesSecuencia: {
+    "SD1 Recibir mercancía contra orden de compra": "La Encargada de Compras busca la orden de compra y captura lo recibido. ControladorRecepcion compara contra lo pedido, crea la recepción y la entrada, actualiza existencia y kardex, y cambia el estado de la orden.",
+    "SD2 Registrar movimientos": "El Encargado de Almacén escanea el producto y captura el movimiento. ControladorMovimientos valida ubicación y existencia, crea el movimiento, actualiza existencia y kardex, lo registra en la bitácora y revisa el punto de reorden.",
   },
 };

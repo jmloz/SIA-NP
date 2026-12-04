@@ -45,9 +45,10 @@ const ENT = {
   cu: capturar("01_casos_uso.js"),
   act: capturar("02_actividades.js", ["Diagramas de actividad en carril de los casos de uso", "Notación utilizada"]),
   crc: capturar("03_crc.js"),
-  sec: capturar("04_secuencia.js", ["Selección de las secuencias", "Notación utilizada", "Participantes en orden", "Métodos y parámetros"]),
+  sec: capturar("04_secuencia.js", ["Selección de las secuencias", "Notación utilizada", "Participantes en orden", "Métodos y parámetros",
+    "Descripción de la secuencia SD1", "Descripción de la secuencia SD2", "Descripción del flujo"]),
   cla: capturar("05_clases.js", ["Tipos de clases", "Notación utilizada", "Correspondencia con las tarjetas CRC", "Decisiones de modelado"]),
-  est: capturar("06_estados.js", ["¿Qué es un diagrama de estados?", "Notas sobre el diagrama"]),
+  est: capturar("06_estados.js", ["¿Qué es un diagrama de estados?", "Notas sobre el diagrama", "Descripción de las transiciones"]),
   dic: capturar("07_diccionario.js", ["Cómo leer la tabla", "Consultas y reportes que cubre", "Observaciones"]),
   sal: capturar("08_salidas.js", ["Objetivos del diseño de la salida", "Tipos y tecnologías de salida",
     "Preguntas para elegir la tecnología de salida", "Respuestas a las preguntas por salida", "Diseño de cada salida"]),
@@ -59,9 +60,8 @@ const ENT = {
 const BD = require(path.join(__dirname, "..", "..", "base-de-datos", "scripts", "gen_documento.js"));
 const bdMer = BD.mer().slice(0, 1); // solo el título; la explicación corta va en T.textoMer
 const bdFigMer = BD.figuraHorizontal("01_modelo_entidad_relacion", "Modelo entidad-relación del SIA-NP (notación de Chen extendida)");
-const bdLogico = BD.logico().slice(0, 2); // título y explicación, sin las reglas de transformación
 const bdFigLog = BD.figuraHorizontal("03_diagrama_logico", "Diagrama de la base de datos lógica del SIA-NP (notación pata de gallo; en negritas los campos NOT NULL)");
-const bdNormal = BD.normalizacion();
+const bdNormal = BD.normalizacion().filter((h) => h instanceof docx.Table); // solo la tabla de dependencias
 const bdFuente = BD.documentosFuente();
 
 // A partir de aquí, contenido propio con títulos normales.
@@ -116,7 +116,6 @@ const sIntro = sec([
   p(T.mision, J),
   titulo("2.2 Visión", 2),
   p(T.vision, J),
-  p(T.notaMisionVision, { ...J, cursiva: true, tam: 10, antes: 160 }),
 ]);
 
 // ---------------- 3. Requerimientos de información ----------------
@@ -138,8 +137,6 @@ const sReq = sec([
   ...parrafos(T.problema.parrafos),
   etiqueta("Situación actual"),
   ...vinetas(T.problema.puntos),
-  etiqueta("Consecuencias para la empresa"),
-  ...vinetas(T.problema.consecuencias),
 
   titulo("3.3 Requerimientos de usuario", 2, { nuevaPagina: true }),
   ...parrafos(T.reqUsuario.intro),
@@ -161,19 +158,16 @@ const sReq = sec([
 // ---------------- 4. Análisis ----------------
 // Introducción única de cada capítulo (sustituye las introducciones propias de cada entregable).
 const INTRO_ANALISIS = [
-  "El análisis describe qué debe hacer el sistema, sin decidir todavía cómo se construye. Parte de la propuesta de solución y la detalla con las técnicas del análisis orientado a objetos.",
-  "Los casos de uso muestran qué hace cada usuario con el sistema; sus escenarios dan el flujo normal y los alternos. Los diagramas de actividad en carril muestran ese mismo flujo repartido entre el actor y el sistema. Los diagramas de secuencia, de los dos casos de uso críticos (CU1 y CU6), muestran los mensajes entre los objetos. Las tarjetas CRC reparten las responsabilidades entre las clases, y el modelo de datos (diccionario y diagrama entidad-relación) define la información que el sistema guarda.",
+  "El análisis describe qué debe hacer el sistema mediante la propuesta de solución, los casos de uso, los diagramas de actividad y de secuencia, las tarjetas CRC y el modelo de datos.",
 ];
 const INTRO_DISENO = [
-  "El diseño decide cómo se construye el sistema a partir del análisis. El diagrama de clases formaliza las tarjetas CRC con atributos, métodos y relaciones; el diagrama de transición de estados describe el ciclo de vida de la orden de compra; y el diseño de la base de datos convierte el modelo entidad-relación en tablas normalizadas de SQL Server.",
-  "Después se presentan las entradas (las pantallas de captura, con un diseño estándar), las salidas (consultas y reportes), la estructura modular del sistema y el diagrama de componentes, que muestra la arquitectura de tres capas con la que se construyó el prototipo.",
+  "El diseño define cómo se construye el sistema: clases, estados, base de datos, entradas, salidas, estructura modular y componentes.",
 ];
 const sPropuesta = sec([
   titulo("4. Análisis", 1),
   ...parrafos(INTRO_ANALISIS),
   titulo("4.1 Propuesta de solución", 2),
   ...parrafos(T.propuesta.parrafos),
-  etiqueta("Módulos del sistema"),
   tabla([1600, 6160, 1600], [["Módulo", "Funciones principales", "Casos de uso"], ...T.propuesta.modulos], { tam: 9 }),
 ]);
 
@@ -185,16 +179,19 @@ const sDiagCU = sec([
 ]);
 const sCU = ENT.cu;
 
-const descAct = [
-  titulo("Descripción de cada diagrama", 4),
-  ...Object.entries(T.descripcionesActividad).flatMap(([cu, d]) => [p([run(cu + ". ", { negrita: true }), run(d)], J)]),
-];
-// La introducción y la notación de 02 se quitan; las descripciones breves van en su propia página
-// y después un diagrama por página.
-const sAct = [sec([titulo("4.3 Diagramas de actividad en carril", 2), ...descAct]), ...conEncabezado([], ENT.act)];
-
-// 4.4 va en su propia página: con el título encima, el pie de la figura SD1 se pasaba solo a la siguiente.
-const sSec = [sec([titulo("4.4 Diagramas de secuencia", 2), ...parrafos(T.introSecuencia)]), ...conEncabezado([], ENT.sec)];
+// Cada diagrama de actividad y de secuencia lleva su descripción breve entre el título y la figura.
+function insertarTras(secciones, textos) {
+  return secciones.map((sc) => ({ ...sc, children: sc.children.flatMap((h) => {
+    const t = h && h._siaTitulo && textos[h._siaTitulo.texto.trim()];
+    return t ? [h, p(t, J)] : [h];
+  }) }));
+}
+const descAct = Object.fromEntries(Object.entries(T.descripcionesActividad).map(([cu, d]) => {
+  const tit = ENT.act.flatMap((sc) => sc.children).find((h) => h._siaTitulo && h._siaTitulo.texto.startsWith(cu + "."));
+  return [tit._siaTitulo.texto, d];
+}));
+const sAct = conEncabezado([titulo("4.3 Diagramas de actividad en carril", 2)], insertarTras(ENT.act, descAct));
+const sSec = conEncabezado([titulo("4.4 Diagramas de secuencia", 2), ...parrafos(T.introSecuencia)], insertarTras(ENT.sec, T.descripcionesSecuencia));
 const sCRC = conEncabezado([titulo("4.5 Tarjetas CRC", 2)], ENT.crc);
 
 const sModelo = [
@@ -217,12 +214,11 @@ const sEst = conEncabezado([titulo("5.2 Diagrama de transición de estados", 2)]
 const sBD = [
   sec([
     titulo("5.3 Diseño de la base de datos", 2),
-    ...parrafos(T.introBD),
     titulo("Esquema de la base de datos", 3),
-    ...bdLogico,
+    ...parrafos(T.introBD),
   ]),
   sec(bdFigLog, true, 1080),
-  sec([titulo("Base de datos normalizada", 3), ...bdNormal]),
+  sec([titulo("Base de datos normalizada", 3), p(T.textoNormalizada, J), ...bdNormal]),
 ];
 const sInt = conEncabezado([titulo("5.4 Diseño de entradas e interfaces del sistema", 2)], ENT.int);
 const sSal = conEncabezado([titulo("5.5 Diseño de salidas (consultas y reportes)", 2)], ENT.sal);
@@ -293,7 +289,14 @@ function textoDe(n, vistos = new Set()) {
   return n.root ? textoDe(n.root, vistos) : "";
 }
 const ES_PIE = /^(Figura|Tabla)(\s+[\d.]+)?\.\s/;
-const sinPies = (s) => ({ ...s, children: s.children.filter((h) => !(h instanceof Paragraph && ES_PIE.test(textoDe(h).trim()))) });
+// Párrafos de los entregables que solo explican lo que ya se ve en la figura o en la tabla.
+const SOBRAN = [
+  /^La Figura 1 muestra los seis estados/, /^La Tabla 1 describe cada estado/, /^Diagrama de estados de OrdenDeCompra$/,
+  /^En la siguiente tabla se describen las relaciones/, /^La relación entre OrdenDeCompra y Producto/,
+  /^A continuación se presenta la maqueta/,
+];
+const sobra = (t) => ES_PIE.test(t) || SOBRAN.some((re) => re.test(t));
+const sinPies = (s) => ({ ...s, children: s.children.filter((h) => !(h instanceof Paragraph && sobra(textoDe(h).trim()))) });
 
 // Citas a la ERS y al libro, y frases que nombran figuras o tablas, dentro de los textos de los
 // entregables (salidas y estados): se cambian aquí para no tocar sus generadores.

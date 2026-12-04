@@ -19,7 +19,7 @@ function paginaFigura(tituloSeccion, archivo, pie, anchoPx) {
     margen: 720,
     hijos: [
       titulo(tituloSeccion, 1),
-      imagen(path.join(FIG, archivo), { anchoPx, altoMaxPx: 2000, conSiguiente: true }),
+      imagen(path.join(FIG, archivo), { anchoPx, altoMaxPx: require("./comun").CAPTURA ? 550 : 2000, conSiguiente: true }), // en el trabajo final lleva descripción arriba
       pieFigura(pie),
     ],
   };
